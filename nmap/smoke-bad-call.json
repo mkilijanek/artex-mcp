@@ -1,0 +1,1 @@
+{"name":"nmap_port_scan","arguments":{"target":"-oN /etc/passwd"}}

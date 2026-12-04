@@ -1,0 +1,1 @@
+ffuf_dir,ffuf_param,ffuf_vhost

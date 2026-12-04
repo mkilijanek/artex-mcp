@@ -1,0 +1,131 @@
+name: images
+
+# PRs: lock checks + build + smoke test, nothing is pushed.
+# main and v* tags: the same, then push to ghcr.io/mkilijanek/artex-mcp-<tool> with
+# SLSA provenance and an SBOM attached, and report the digest.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I scripts/check-locks.py
+
+  build:
+    needs: check
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [nmap, ffuf, playwright, ghidra]
+    permissions:
+      contents: read
+      packages: write      # push to ghcr.io/<owner>/artex-mcp-<tool>
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/artex-mcp-${{ matrix.tool }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read artex_min from images.lock
+        id: lock
+        run: echo "artex_min=$(python3 -c "import json;print(json.load(open('images.lock'))['artex_min'])")" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (local, linux/amd64)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.tool }}/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: artex-mcp-${{ matrix.tool }}:dev
+          build-args: |
+            VERSION=${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
+            REVISION=${{ github.sha }}
+            ARTEX_MIN=${{ steps.lock.outputs.artex_min }}
+          cache-from: type=gha,scope=${{ matrix.tool }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.tool }}
+      - name: Smoke test (tools/list over stdio, hardened flags, no network)
+        run: scripts/smoke.sh "${{ matrix.tool }}"
+      - name: Log in to ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push with provenance and SBOM
+        id: push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.tool }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ github.ref_type == 'tag' && format('{0}:{1}', env.IMAGE, github.ref_name) || '' }}
+          build-args: |
+            VERSION=${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
+            REVISION=${{ github.sha }}
+            ARTEX_MIN=${{ steps.lock.outputs.artex_min }}
+          cache-from: type=gha,scope=${{ matrix.tool }}
+      - name: Report digest
+        if: github.event_name != 'pull_request'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          echo "${{ matrix.tool }} ${IMAGE}@${DIGEST}" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p out && echo "${DIGEST}" > "out/${{ matrix.tool }}.digest"
+      - name: Upload digest
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.tool }}
+          path: out/${{ matrix.tool }}.digest
+
+  lock:
+    # Builds a ready-to-commit images.lock from the digests just published. Not committed
+    # automatically: a human reviews the PR that updates it.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: digests
+          pattern: digest-*
+          merge-multiple: true
+      - name: Fill images.lock
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0-${GITHUB_SHA::7}"; fi
+          for f in digests/*.digest; do
+            t="$(basename "$f" .digest)"
+            python3 -I scripts/update-lock.py "$t" "$v" "$(cat "$f")"
+          done
+          cat images.lock
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images.lock
+          path: images.lock

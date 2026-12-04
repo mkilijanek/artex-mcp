@@ -1,0 +1,2 @@
+# Pinned inputs of the ghidra image: the same digest as ARTEX docker-compose.ghidra.yml (Ghidra 11.3.2, linux/amd64 only).
+GHIDRA_REST_IMAGE=biniamfd/ghidra-headless-rest:1.2.1@sha256:971591a3a8448d8ed969079b452306e806f36079c3ddd298f4a618d6e2f1442d

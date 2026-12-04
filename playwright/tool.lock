@@ -1,0 +1,4 @@
+# Pinned inputs of the playwright image. The npm tree itself is pinned by package-lock.json (integrity hashes).
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+CHROME_SHA256=adf078f8f80eb9e980a07b4418af23b0f4008a83bc5756d5588055bc4d76c5a0
+CHROME_HEADLESS_SHELL_SHA256=241e9dda82362ade3a04bdfaba148249e2b2d7c01d9cec49a099143fee8e90ba

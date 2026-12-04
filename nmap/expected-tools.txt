@@ -1,0 +1,1 @@
+nmap_port_scan,nmap_service_scan,nmap_host_discovery,nmap_script_scan
