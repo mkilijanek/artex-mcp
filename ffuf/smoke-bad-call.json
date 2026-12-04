@@ -1,0 +1,1 @@
+{"name":"ffuf_dir","arguments":{"url":"file:///etc/passwd"}}

@@ -1,0 +1,9 @@
+{
+  "name": "artex-mcp-playwright",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pinned dependency set of the artex-mcp-playwright image. Upgrade deliberately.",
+  "dependencies": {
+    "@playwright/mcp": "0.0.83"
+  }
+}

@@ -1,0 +1,9 @@
+# Pinned inputs of the ffuf image. scripts/check-locks.py verifies each line appears in ffuf/Dockerfile.
+# FFUF_* values are the ones the main ARTEX Dockerfile pins.
+PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+FETCH_IMAGE=debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FFUF_VERSION=v2.3.0
+FFUF_SHA256_AMD64=b2a3c725fcb9da175159682f54d6e9149f2905b00d84d155e7efc5d599975ceb
+FFUF_SHA256_ARM64=e2d712615d53da797ee929006e41f2df5a7960a5353133db9c150ddaa22ae4e8
+SECLISTS_COMMIT=081acf4308a0822a92d90fbb044f8393985f00ee
+COMMON_TXT_SHA256=47fb86ca6fb3f97e5491161581900d6d99851fb16764eacddf16aa85617c956a

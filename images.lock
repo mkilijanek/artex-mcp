@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "comment": "Dependency list consumed by the ARTEX launcher. A digest of sha256:0000...0000 means 'not published yet'; consumers MUST refuse it. Only published=true entries may be started.",
+  "registry": "ghcr.io/mkilijanek",
+  "artex_min": "0.7.1",
+  "images": [
+    {
+      "server": "nmap",
+      "image": "ghcr.io/mkilijanek/artex-mcp-nmap",
+      "version": "0.1.0",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "published": false,
+      "platforms": ["linux/amd64"],
+      "network": "internal-egress-guarded",
+      "capabilities": [],
+      "limits": {"memory": "512m", "cpus": 1, "pids": 256},
+      "tmpfs": {"/tmp": "64m"}
+    },
+    {
+      "server": "ffuf",
+      "image": "ghcr.io/mkilijanek/artex-mcp-ffuf",
+      "version": "0.1.0",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "published": false,
+      "platforms": ["linux/amd64"],
+      "network": "internal-egress-guarded",
+      "capabilities": [],
+      "limits": {"memory": "512m", "cpus": 1, "pids": 256},
+      "tmpfs": {"/tmp": "64m"}
+    },
+    {
+      "server": "playwright",
+      "image": "ghcr.io/mkilijanek/artex-mcp-playwright",
+      "version": "0.1.0",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "published": false,
+      "platforms": ["linux/amd64"],
+      "network": "internal-egress-guarded",
+      "capabilities": [],
+      "limits": {"memory": "2g", "cpus": 2, "pids": 512},
+      "tmpfs": {"/tmp": "512m"}
+    },
+    {
+      "server": "ghidra",
+      "image": "ghcr.io/mkilijanek/artex-mcp-ghidra",
+      "version": "0.1.0",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "published": false,
+      "platforms": ["linux/amd64"],
+      "network": "none",
+      "capabilities": [],
+      "limits": {"memory": "4g", "cpus": 2, "pids": 256},
+      "tmpfs": {"/tmp": "512m", "/data/ghidra_projects": "512m", "/home/ghidra": "128m"}
+    }
+  ]
+}
