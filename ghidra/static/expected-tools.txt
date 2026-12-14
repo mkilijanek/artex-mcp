@@ -1,0 +1,1 @@
+ghidra_program,ghidra_memory_map

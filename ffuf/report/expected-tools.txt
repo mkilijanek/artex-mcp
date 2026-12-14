@@ -1,0 +1,1 @@
+ffuf_summary,ffuf_status_counts
